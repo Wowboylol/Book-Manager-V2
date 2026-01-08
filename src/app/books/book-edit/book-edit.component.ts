@@ -78,10 +78,10 @@ export class BookEditComponent implements OnInit, AfterContentInit
 		// Create a new book object with info that must exist for both adding and updating a book
 		const newBook = new Book(
 			-1,
-			this.bookForm.value['name'],
+			this.bookForm.value['name'].trim(),
 			this.bookForm.value['description'],
-			this.bookForm.value['link'],
-			this.bookForm.value['imagePath'],
+			this.bookForm.value['link'].trim(),
+			this.bookForm.value['imagePath'].trim(),
 			this.bookForm.value['rating'],
 			null, null,
 			this.bookForm.value['tags'].map(tag => tag['name']?.toLowerCase()),

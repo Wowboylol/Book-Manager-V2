@@ -1,6 +1,7 @@
 <div 
     [routerLink]="['o', book.id]" 
     class="book-container" 
+    title="{{book.name}}"
     [ngClass]="{ 
         'grid-style': displayStyle === displayEnum.Grid, 
         'list-style list-group-item list-group-item-action': displayStyle === displayEnum.List }">
