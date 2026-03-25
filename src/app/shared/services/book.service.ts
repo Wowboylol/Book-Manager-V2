@@ -39,6 +39,12 @@ export class BookService
 		return this.books.filter(book => book.collection.toLowerCase() === collectionNameLower);
 	}
 
+	// Returns the average rating of all books, or 0 if there are no books
+	getAverageRating(): number {
+		if(this.books.length === 0) { return 0; }
+		return this.books.reduce((accumulator, book) => accumulator + book.rating, 0) / this.books.length;
+	}
+
 	// Delete the book with the given ID
 	// Postcondition: The deleted book should be removed from all tags
 	deleteBook(id: number): void {

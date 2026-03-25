@@ -101,11 +101,17 @@ export class TagRatingGraphComponent implements OnInit, OnDestroy
 		else {
 			this.averageRating = Math.round(booksWithTag.reduce((accumulator, book) => accumulator + book.rating, 0) / this.totalTagged * 100) / 100;
 
-			// Find books without the chosen tag
-			let books = this.bookService.getAllBooks();
-			let booksWithoutTag = books.filter(book => book.tags.map(tag => tag.toLowerCase()).includes(this.chosenTag) === false);
-			let excludedTotalRating = booksWithoutTag.reduce((accumulator, book) => accumulator + book.rating, 0);
-			this.tagValue = Math.round((this.averageRating - (excludedTotalRating / (books.length - this.totalTagged))) * 100) / 100;
+			// Calculate the tag value using weighted average
+			// Original formula: ((Tag total rating + (Global average * Median frequency)) / (Tag count + Median frequency)) - Global average
+			// Simplified formula: (Tag total rating - (Global average * Tag count)) / (Tag count + Median frequency)
+			let tags = this.tagService.getAllTags();
+			let medianTagCount = tags.sort((a, b) => a.amount - b.amount)[Math.floor(tags.length / 2)].amount;
+			let tagTotalRating = booksWithTag.reduce((accumulator, book) => accumulator + book.rating, 0);
+			this.tagValue = 
+				Math.round(
+					(tagTotalRating - (this.bookService.getAverageRating() * this.totalTagged)) 
+					/ (this.totalTagged + medianTagCount) * 100
+				) / 100;
 		}
 	}
 

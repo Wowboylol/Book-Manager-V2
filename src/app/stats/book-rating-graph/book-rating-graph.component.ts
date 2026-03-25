@@ -58,8 +58,7 @@ export class BookRatingGraphComponent implements OnInit, OnDestroy
 	private updateData(books: Book[]): void {
 		this.starRatings = [0, 0, 0, 0, 0, 0];
 		this.totalBooks = books.length;
-		this.averageRating = this.totalBooks > 0 ? 
-			Math.round(books.reduce((accumulator, book) => accumulator + book.rating, 0) / this.totalBooks * 100) / 100 : 0;
+		this.averageRating = Math.round(this.bookService.getAverageRating() * 100) / 100;
 
 		books.forEach(book => {
 			this.starRatings[book.rating]++;
