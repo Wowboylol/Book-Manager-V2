@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { map, tap } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { map } from 'rxjs';
 
 import { environment } from 'src/environments/environment';
 
@@ -20,17 +20,20 @@ export class BookCoverUploadService
 		private http: HttpClient
 	) { }
 
-	uploadImage() {
-		return this.http.put<ImageChestUploadResponse>(
+	uploadImage(image: File) {
+		const formData = new FormData();
+		formData.append('images[]', image, image.name);
+
+		return this.http.post<ImageChestUploadResponse>(
 			environment.tmpImageChestEndpoint,
+			formData,
 			{
-				headers: {
-					'Authorization': environment.tmpImageChestApiKey
-				}
+				headers: new HttpHeaders({
+					Authorization: `Bearer ${environment.tmpImageChestApiKey}`
+				})
 			}
 		)
 		.pipe(
-			tap(response => console.log('Uploaded image:', response)),
 			map(response => response.data.images.reduce(
 				(latest, image) => image.position > latest.position ? image : latest
 			).link)

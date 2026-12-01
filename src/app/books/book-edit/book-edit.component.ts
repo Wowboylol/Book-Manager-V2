@@ -10,6 +10,7 @@ import { Tag } from 'src/app/shared/models/tag.model';
 import { CollectionService } from 'src/app/shared/services/collection.service';
 import { Collection } from 'src/app/shared/models/collection.model';
 import { DropdownDirective } from 'src/app/shared/directives/dropdown.directive';
+import { BookCoverUploadService } from 'src/app/shared/services/book-cover-upload.service';
 
 @Component({
 	selector: 'app-book-edit',
@@ -37,6 +38,7 @@ export class BookEditComponent implements OnInit, AfterContentInit
 		private route: ActivatedRoute, 
 		private bookService: BookService, 
 		private tagService: TagService, 
+		private uploadImageService: BookCoverUploadService,
 		private router: Router, 
 		private collectionService: CollectionService
 	) { }
@@ -174,5 +176,24 @@ export class BookEditComponent implements OnInit, AfterContentInit
 		else {
 			this.tagSearchDescription = null;
 		}
+	}
+
+	onImageFileSelected(event: Event): void {
+		if(!(event.target instanceof HTMLInputElement)) {
+			return;
+		}
+
+		const image = event.target.files?.[0];
+		if(!image) {
+			return;
+		}
+
+		this.uploadImageService.uploadImage(image).subscribe({
+			next: imageUrl => {
+				this.imagePreview = imageUrl;
+				this.bookForm.patchValue({ imagePath: imageUrl });
+			},
+			error: error => console.error('Failed to upload book cover:', error)
+		});
 	}
 }
