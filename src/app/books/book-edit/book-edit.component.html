@@ -1,6 +1,14 @@
 <form class="row g-3" [formGroup]="bookForm" (ngSubmit)="onSubmit()" autocomplete="off">
     <section class="col-sm-4 col-lg-3 col-xxl-2 image-container">
-        <img id="image" [src]="imagePreview"/>
+        <div class="image-preview-container">
+            <img id="image" [src]="imagePreview"/>
+            <input
+                type="file"
+                id="image-upload"
+                class="image-upload-input"
+                accept="image/png,image/jpeg,image/webp">
+            <label for="image-upload" class="image-upload-button">Upload Image</label>
+        </div>
         <div class="button-container">
             <button 
                 type="submit" 
