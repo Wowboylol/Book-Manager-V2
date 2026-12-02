@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray } from '@angular/forms';
+import { Subject } from 'rxjs';
 
 import { BookEditComponent } from './book-edit.component';
 import { routes } from 'src/app/app-routing';
@@ -98,6 +99,31 @@ describe('BookEditComponent', () => {
 		component.onImageError();
 
 		expect(component.imagePreview).toEqual('assets/images/book-placeholder.png');
+	});
+
+	it('should show the loading spinner while a book cover is uploading', () => {
+		const uploadResult = new Subject<string>();
+		const image = new File(['cover'], 'cover.png', { type: 'image/png' });
+		const input = fixture.nativeElement.querySelector('#image-upload') as HTMLInputElement;
+		const changeEvent = new Event('change');
+		Object.defineProperty(input, 'files', { value: [image] });
+		Object.defineProperty(changeEvent, 'target', { value: input });
+		mockImageUploadService.uploadImage.and.returnValue(uploadResult.asObservable());
+
+		component.editMode = false;
+		component.imagePreview = component.placeholderPath;
+		component.onImageFileSelected(changeEvent);
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('app-loading-spinner')).not.toBeNull();
+		expect(fixture.nativeElement.querySelector('.image-upload-button')).toBeNull();
+
+		uploadResult.next('https://example.com/cover.png');
+		uploadResult.complete();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('app-loading-spinner')).toBeNull();
+		expect(component.imagePreview).toBe('https://example.com/cover.png');
 	});
 
 	it('should display the correct book data while in edit mode', () => {
