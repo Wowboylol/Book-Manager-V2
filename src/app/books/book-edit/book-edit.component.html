@@ -2,15 +2,19 @@
     <section class="col-sm-4 col-lg-3 col-xxl-2 image-container">
         <div class="image-preview-container">
             <img id="image" [src]="imagePreview" (error)="onImageError()"/>
+            <app-loading-spinner
+                *ngIf="isUploadingImage"
+                class="image-upload-spinner">
+            </app-loading-spinner>
             <input
                 type="file"
                 id="image-upload"
                 class="image-upload-input"
                 accept="image/png,image/jpeg,image/webp"
-                [disabled]="imagePreview !== placeholderPath"
+                [disabled]="isUploadingImage || imagePreview !== placeholderPath"
                 (change)="onImageFileSelected($event)">
             <label
-                *ngIf="imagePreview === placeholderPath"
+                *ngIf="!isUploadingImage && imagePreview === placeholderPath"
                 for="image-upload"
                 class="image-upload-button">
                 Upload Image

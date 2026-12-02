@@ -9,6 +9,13 @@
     position: relative;
 }
 
+.image-upload-spinner {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
 .image-upload-input {
     position: absolute;
     width: 1px;

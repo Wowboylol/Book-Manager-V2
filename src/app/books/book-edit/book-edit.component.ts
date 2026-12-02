@@ -2,6 +2,7 @@ import { AfterContentInit, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { Book } from 'src/app/shared/models/book.model';
 import { BookService } from '../../shared/services/book.service';
@@ -11,11 +12,12 @@ import { CollectionService } from 'src/app/shared/services/collection.service';
 import { Collection } from 'src/app/shared/models/collection.model';
 import { DropdownDirective } from 'src/app/shared/directives/dropdown.directive';
 import { BookCoverUploadService } from 'src/app/shared/services/book-cover-upload.service';
+import { LoadingSpinnerComponent } from 'src/app/shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
 	selector: 'app-book-edit',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, RouterModule, DropdownDirective],
+	imports: [CommonModule, ReactiveFormsModule, RouterModule, DropdownDirective, LoadingSpinnerComponent],
 	templateUrl: './book-edit.component.html',
 	styleUrls: ['./book-edit.component.css']
 })
@@ -33,6 +35,7 @@ export class BookEditComponent implements OnInit, AfterContentInit
 	book: Book;
 	bookForm: FormGroup
 	imagePreview: string = this.placeholderPath;
+	isUploadingImage: boolean = false;
 	tagSearchDescription: string = null;
 
 	constructor(
@@ -200,12 +203,15 @@ export class BookEditComponent implements OnInit, AfterContentInit
 			return;
 		}
 
-		this.uploadImageService.uploadImage(image).subscribe({
-			next: imageUrl => {
-				this.imagePreview = imageUrl;
-				this.bookForm.patchValue({ imagePath: imageUrl });
-			},
-			error: error => console.error('Failed to upload book cover:', error)
-		});
+		this.isUploadingImage = true;
+		this.uploadImageService.uploadImage(image)
+			.pipe(finalize(() => this.isUploadingImage = false))
+			.subscribe({
+				next: imageUrl => {
+					this.imagePreview = imageUrl;
+					this.bookForm.patchValue({ imagePath: imageUrl });
+				},
+				error: error => console.error('Failed to upload book cover:', error)
+			});
 	}
 }
