@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map } from 'rxjs';
 
-import { environment } from 'src/environments/environment';
+import { environment } from 'src/environments/environment.prod';
 
 interface ImageChestUploadResponse {
 	data: {
@@ -25,11 +25,11 @@ export class BookCoverUploadService
 		formData.append('images[]', image, image.name);
 
 		return this.http.post<ImageChestUploadResponse>(
-			environment.tmpImageChestEndpoint,
+			environment.imageChestEndpoint,
 			formData,
 			{
 				headers: new HttpHeaders({
-					Authorization: `Bearer ${environment.tmpImageChestApiKey}`
+					Authorization: `Bearer ${environment.imageChestApiKey}`
 				})
 			}
 		)

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { environment } from 'src/environments/environment';
 
+import { environment } from 'src/environments/environment.prod';
 import { BookCoverUploadService } from './book-cover-upload.service';
 
 describe('BookCoverUploadService', () => {
@@ -26,9 +26,9 @@ describe('BookCoverUploadService', () => {
 
 		service.uploadImage(image).subscribe(url => uploadedImageUrl = url);
 
-		const request = httpTestingController.expectOne(environment.tmpImageChestEndpoint);
+		const request = httpTestingController.expectOne(environment.imageChestEndpoint);
 		expect(request.request.method).toBe('POST');
-		expect(request.request.headers.get('Authorization')).toBe(`Bearer ${environment.tmpImageChestApiKey}`);
+		expect(request.request.headers.get('Authorization')).toBe(`Bearer ${environment.imageChestApiKey}`);
 		expect(request.request.body instanceof FormData).toBeTrue();
 		const uploadedFile = request.request.body.get('images[]') as File;
 		expect(uploadedFile.name).toBe(image.name);
