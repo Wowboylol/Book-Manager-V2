@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray } from '@angular/forms';
+import { Subject } from 'rxjs';
 
 import { BookEditComponent } from './book-edit.component';
 import { routes } from 'src/app/app-routing';
@@ -10,6 +11,7 @@ import { TagService } from 'src/app/shared/services/tag.service';
 import { Book } from 'src/app/shared/models/book.model';
 import { testData } from 'src/test-data/test-data';
 import { CollectionService } from 'src/app/shared/services/collection.service';
+import { BookCoverUploadService } from 'src/app/shared/services/book-cover-upload.service';
 
 describe('BookEditComponent', () => {
 	let component: BookEditComponent;
@@ -17,6 +19,7 @@ describe('BookEditComponent', () => {
 	let mockBookService: jasmine.SpyObj<BookService>;
 	let mockTagService: jasmine.SpyObj<TagService>;
 	let mockCollectionService: jasmine.SpyObj<CollectionService>;
+	let mockImageUploadService: jasmine.SpyObj<BookCoverUploadService>;
 	let testBook: Book;
 
   	beforeEach(async () => {
@@ -42,6 +45,7 @@ describe('BookEditComponent', () => {
 			}
 		);
 		mockCollectionService = jasmine.createSpyObj('CollectionService', ['getAllCollections', 'addCollection', 'removeCollection']);
+		mockImageUploadService = jasmine.createSpyObj('BookCoverUploadService', ['uploadImage']);
 		
 		await TestBed.configureTestingModule({
 			imports: [ BookEditComponent, RouterTestingModule.withRoutes(routes) ],
@@ -49,7 +53,8 @@ describe('BookEditComponent', () => {
 				{ provide: ActivatedRoute, useValue: mockActivatedRoute },
 				{ provide: BookService, useValue: mockBookService },
 				{ provide: TagService, useValue: mockTagService },
-				{ provide: CollectionService, useValue: mockCollectionService }
+				{ provide: CollectionService, useValue: mockCollectionService },
+				{ provide: BookCoverUploadService, useValue: mockImageUploadService }
 			]
 		})
     	.compileComponents();
@@ -80,6 +85,60 @@ describe('BookEditComponent', () => {
 		let image = fixture.nativeElement.querySelector('img');
 		expect(component.imagePreview).toEqual('assets/images/book-placeholder.png');
 		expect(image.src).toEqual('http://localhost:9876/assets/images/book-placeholder.png');
+	});
+
+	it('should display book image placeholder when the image path is invalid', () => {
+		component.bookForm.get('imagePath').setValue('');
+		component.onImagePathBlur();
+
+		expect(component.imagePreview).toEqual('assets/images/book-placeholder.png');
+	});
+
+	it('should display book image placeholder when the image fails to load', () => {
+		component.imagePreview = 'https://example.com/missing-cover.jpg';
+		component.onImageError();
+
+		expect(component.imagePreview).toEqual('assets/images/book-placeholder.png');
+	});
+
+	it('should clear the image path and show the placeholder when the clear button is clicked', () => {
+		component.imagePreview = "test123";
+		fixture.detectChanges();
+
+		const clearButton = fixture.nativeElement.querySelector('.image-clear-button') as HTMLButtonElement;
+		expect(fixture.nativeElement.querySelector('.image-clear-button')).not.toBeNull();
+
+		clearButton.click();
+		fixture.detectChanges();
+
+		expect(component.bookForm.get('imagePath')?.value).toBe('');
+		expect(component.imagePreview).toBe(component.placeholderPath);
+		expect(fixture.nativeElement.querySelector('.image-clear-button')).toBeNull();
+	});
+
+	it('should show the loading spinner while a book cover is uploading', () => {
+		const uploadResult = new Subject<string>();
+		const image = new File(['cover'], 'cover.png', { type: 'image/png' });
+		const input = fixture.nativeElement.querySelector('#image-upload') as HTMLInputElement;
+		const changeEvent = new Event('change');
+		Object.defineProperty(input, 'files', { value: [image] });
+		Object.defineProperty(changeEvent, 'target', { value: input });
+		mockImageUploadService.uploadImage.and.returnValue(uploadResult.asObservable());
+
+		component.editMode = false;
+		component.imagePreview = component.placeholderPath;
+		component.onImageFileSelected(changeEvent);
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('app-loading-spinner')).not.toBeNull();
+		expect(fixture.nativeElement.querySelector('.image-upload-button')).toBeNull();
+
+		uploadResult.next('https://example.com/cover.png');
+		uploadResult.complete();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('app-loading-spinner')).toBeNull();
+		expect(component.imagePreview).toBe('https://example.com/cover.png');
 	});
 
 	it('should display the correct book data while in edit mode', () => {
@@ -142,10 +201,23 @@ describe('BookEditComponent', () => {
 		component.editMode = false;
 		component.book = null;
 		component['initForm']();
-		component.bookForm.get('collection').setValue('New Collection');
+		component.bookForm.patchValue({
+			name: 'New Book',
+			imagePath: 'https://example.com/new-book.jpg',
+			link: 'https://example.com/new-book',
+			rating: 4,
+			description: 'A new book.',
+			collection: 'New Collection'
+		});
+		fixture.detectChanges();
+
 		let addTagButton = fixture.nativeElement.querySelector('#add-tag-button');
 		addTagButton.click();
+		component.bookForm.get('tags.0.name').setValue('new tag');
+		fixture.detectChanges();
+
 		let saveButton = fixture.nativeElement.querySelector('#save-button');
+		expect(saveButton.disabled).toBeFalse();
 		saveButton.click();
 		expect(mockBookService.addBook).toHaveBeenCalled();
 		expect(mockTagService.addTag).toHaveBeenCalledTimes(1);
