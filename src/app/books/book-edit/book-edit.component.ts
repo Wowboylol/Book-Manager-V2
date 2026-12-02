@@ -28,10 +28,11 @@ export class BookEditComponent implements OnInit, AfterContentInit
 	});
 	
 	// Component data
+	readonly placeholderPath = 'assets/images/book-placeholder.png';
 	editMode: boolean = false;
 	book: Book;
 	bookForm: FormGroup
-	imagePreview: string = 'assets/images/book-placeholder.png';
+	imagePreview: string = this.placeholderPath;
 	tagSearchDescription: string = null;
 
 	constructor(
@@ -126,12 +127,12 @@ export class BookEditComponent implements OnInit, AfterContentInit
 	onImagePathBlur(): void {
 		const imagePathControl = this.bookForm.get('imagePath');
 		this.imagePreview = imagePathControl?.invalid
-			? 'assets/images/book-placeholder.png'
+			? this.placeholderPath
 			: imagePathControl?.value;
 	}
 
 	onImageError(): void {
-		this.imagePreview = 'assets/images/book-placeholder.png';
+		this.imagePreview = this.placeholderPath;
 	}
 
 	onInsertTag(index: number): void {
