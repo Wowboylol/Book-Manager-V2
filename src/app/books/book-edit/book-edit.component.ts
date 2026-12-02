@@ -127,6 +127,11 @@ export class BookEditComponent implements OnInit, AfterContentInit
 		(<FormArray>this.bookForm.get('tags')).removeAt(index);
 	}
 
+	onClearImage(): void {
+		this.bookForm.get('imagePath')?.setValue('');
+		this.imagePreview = this.placeholderPath;
+	}
+
 	onImagePathBlur(): void {
 		const imagePathControl = this.bookForm.get('imagePath');
 		this.imagePreview = imagePathControl?.invalid
