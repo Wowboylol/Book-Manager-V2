@@ -16,16 +16,25 @@ describe('BookCoverUploadService', () => {
 		httpTestingController = TestBed.inject(HttpTestingController);
   	});
 
-	it('should be created', () => {
+	it('should create the book cover upload service', () => {
 		expect(service).toBeTruthy();
 	});
 
-	it('should return the link of the image with the highest position', () => {
+	it('should upload the image and return the link with the highest position', () => {
 		let uploadedImageUrl: string;
+		const image = new File(['image content'], 'cover.png', { type: 'image/png' });
 
-		service.uploadImage().subscribe(url => uploadedImageUrl = url);
+		service.uploadImage(image).subscribe(url => uploadedImageUrl = url);
 
-		httpTestingController.expectOne(environment.tmpImageChestEndpoint).flush({
+		const request = httpTestingController.expectOne(environment.tmpImageChestEndpoint);
+		expect(request.request.method).toBe('POST');
+		expect(request.request.headers.get('Authorization')).toBe(`Bearer ${environment.tmpImageChestApiKey}`);
+		expect(request.request.body instanceof FormData).toBeTrue();
+		const uploadedFile = request.request.body.get('images[]') as File;
+		expect(uploadedFile.name).toBe(image.name);
+		expect(uploadedFile.type).toBe(image.type);
+
+		request.flush({
 			data: {
 				images: [
 				{ position: 2, link: 'https://example.com/second.png' },
