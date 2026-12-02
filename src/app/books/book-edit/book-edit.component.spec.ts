@@ -101,6 +101,21 @@ describe('BookEditComponent', () => {
 		expect(component.imagePreview).toEqual('assets/images/book-placeholder.png');
 	});
 
+	it('should clear the image path and show the placeholder when the clear button is clicked', () => {
+		component.imagePreview = "test123";
+		fixture.detectChanges();
+
+		const clearButton = fixture.nativeElement.querySelector('.image-clear-button') as HTMLButtonElement;
+		expect(fixture.nativeElement.querySelector('.image-clear-button')).not.toBeNull();
+
+		clearButton.click();
+		fixture.detectChanges();
+
+		expect(component.bookForm.get('imagePath')?.value).toBe('');
+		expect(component.imagePreview).toBe(component.placeholderPath);
+		expect(fixture.nativeElement.querySelector('.image-clear-button')).toBeNull();
+	});
+
 	it('should show the loading spinner while a book cover is uploading', () => {
 		const uploadResult = new Subject<string>();
 		const image = new File(['cover'], 'cover.png', { type: 'image/png' });
